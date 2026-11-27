@@ -1,7 +1,6 @@
 #include "render.hpp"
 
 #include <GLES2/gl2.h>
-#include <hyprland/src/helpers/math/Math.hpp>
 #include <hyprland/src/render/OpenGL.hpp>
 #include <hyprland/src/render/gl/GLTexture.hpp>
 #include <hyprland/src/render/Shader.hpp>
@@ -9,6 +8,7 @@
 #include <hyprutils/math/Misc.hpp>
 #include <hyprutils/math/Vector2D.hpp>
 
+#include "render/Context.hpp"
 #include "render/Renderer.hpp"
 #include "render/Texture.hpp"
 #include "shaders.hpp"
@@ -17,6 +17,7 @@ using Render::GL::g_pHyprOpenGL;
 using Hyprutils::Math::CBox;
 
 void Hy3Render::renderTab(
+    Render::CRenderContext& ctx,
     const CBox& box,
     float opacity,
     bool blur,
@@ -26,7 +27,7 @@ void Hy3Render::renderTab(
     int radius
 ) {
 	static auto& shader = Hy3Shaders::instance()->tab;
-	auto& rdata = g_pHyprRenderer->m_renderData;
+	auto& rdata = ctx.m_data;
 
 	auto rbox = box;
 	rdata.renderModif.applyToBox(rbox);
@@ -34,13 +35,7 @@ void Hy3Render::renderTab(
 	const auto& monitorSize = rdata.pMonitor->m_transformedSize;
 	auto monitorBox = CBox {Vector2D(), monitorSize};
 
-	const auto monitor_inverted = Math::wlTransformToHyprutils(
-			Math::invertTransform(g_pHyprRenderer->m_renderData.pMonitor->m_transform)
-	);
-
-	Hyprutils::Math::eTransform transform = monitor_inverted;
-
-	auto glMatrix = g_pHyprRenderer->projectBoxToTarget(monitorBox, transform);
+	auto glMatrix = g_pHyprRenderer->projectBoxToTarget(ctx, monitorBox, Hyprutils::Math::HYPRUTILS_TRANSFORM_NORMAL);
 
 	g_pHyprOpenGL->useShader(shader.program);
 
@@ -54,7 +49,7 @@ void Hy3Render::renderTab(
 	WP<Render::ITexture> blurTex;
 
 	if (blur) {
-		blurTex = rdata.pMonitor->resources()->m_blurFB->getTexture();
+		blurTex = g_pHyprRenderer->getBlurTexture(ctx);
 		if (!blurTex) blur = false;
 	}
 
