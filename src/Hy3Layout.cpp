@@ -34,6 +34,7 @@
 #include "Hy3Layout.hpp"
 #include "Hy3Node.hpp"
 #include "TabGroup.hpp"
+#include "TreeOrder.hpp"
 #include "globals.hpp"
 
 
@@ -147,6 +148,7 @@ Hy3Layout::~Hy3Layout() {
 	this->root.reset();
 
 	g_hy3Instances.erase(this);
+	treeOrderChanged();
 }
 
 PHLWORKSPACE Hy3Layout::workspace() {
@@ -426,6 +428,9 @@ void Hy3Layout::updateGroupBorderColors() {
 void Hy3Layout::recalculate(Layout::eRecalculateReason) { this->recalcGeometry(); }
 
 void Hy3Layout::recalcGeometry(bool no_animation) {
+	// Every change to the tree ends up here.
+	treeOrderChanged();
+
 	auto algo = m_parent.lock();
 	if (!algo) return;
 	auto space = algo->space();

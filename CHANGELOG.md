@@ -1,5 +1,9 @@
 # Changelog
 
+# hl0.57.2 and before
+
+- Added `hyprctl hy3order` and the `hy3order` event: the order of windows in the tree
+
 # hl0.57.0 and before
 
 - Added configurable horizontal tab padding

@@ -19,6 +19,7 @@ add_library(hy3 SHARED
 	src/Hy3Layout.cpp
 	src/Hy3Node.cpp
 	src/TabGroup.cpp
+	src/TreeOrder.cpp
 	src/shaders.cpp
 	src/render.cpp
 )

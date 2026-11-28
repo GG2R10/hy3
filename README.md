@@ -470,3 +470,21 @@ hy3.equalize({
 
 hy3.debug_nodes()
 ```
+
+### Window order (IPC)
+For bars and other tools that show windows in the order they have in the tree:
+
+- `hyprctl hy3order` answers with the tiled windows of every hy3 workspace, depth
+  first (left to right, top to bottom, tabs in tab order). Floating windows are
+  not part of the tree.
+
+  ```json
+  [{"workspace":"1","windows":["0x55e0a1b2c3d0","0x55e0a1b2f4a0"]}]
+  ```
+
+  `workspace` is the name `hyprctl clients` gives, and addresses are the ones it
+  prints. Workspaces are in no particular order, and groups are not described.
+
+- An `hy3order` event on socket2 (`hy3order>>`, no data) says the answer changed,
+  including when the plugin is loaded or unloaded. Nothing is sent for changes
+  that keep the order, such as moving focus or switching tabs.

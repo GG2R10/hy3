@@ -8,6 +8,7 @@
 #include "dispatchers.hpp"
 #include "globals.hpp"
 #include "TabGroup.hpp"
+#include "TreeOrder.hpp"
 
 APICALL EXPORT std::string PLUGIN_API_VERSION() { return HYPRLAND_API_VERSION; }
 
@@ -83,6 +84,8 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
 
 #undef CONF
 
+	initTreeOrder();
+
 	HyprlandAPI::addTiledAlgo(PHANDLE, "hy3", &typeid(Hy3Layout), []() -> UP<Layout::ITiledAlgorithm> {
 		return makeUnique<Hy3Layout>();
 	});
@@ -152,6 +155,8 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
 }
 
 APICALL EXPORT void PLUGIN_EXIT() {
+	exitTreeOrder();
+
 	g_renderListener.reset();
 	g_tickListener.reset();
 	g_windowTitleListener.reset();
